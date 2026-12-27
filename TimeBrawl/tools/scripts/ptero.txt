@@ -1,0 +1,25 @@
+# Stage 2: pterodactyls swoop.
+say C 0
+say T 1
+wait 2
+hold RIGHT
+wait 90
+release
+say X
+wait 40
+say H
+hold RIGHT
+wait 130
+release
+wait 40
+say G
+cal
+rec start 2
+wait 150
+tap A 2
+wait 8
+tap B 2
+wait 60
+rec stop ptero
+perf ptero
+say G

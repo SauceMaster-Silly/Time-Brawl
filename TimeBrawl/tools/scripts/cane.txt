@@ -1,0 +1,12 @@
+# The cane's toss-and-spin special.
+say C 1
+wait 2
+hold RIGHT
+wait 70
+release
+wait 70
+rec start 2
+tap A+B 2
+wait 60
+rec stop canespecial
+say G

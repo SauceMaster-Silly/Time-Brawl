@@ -1,0 +1,46 @@
+# Title, character select, the stage card, and the first fight.
+wait 30
+snap title
+tap A
+wait 20
+snap charsel
+tap RIGHT
+wait 12
+snap charsel2
+tap LEFT
+tap A
+wait 30
+snap card
+wait 60
+wait 10
+snap fight
+hold RIGHT
+wait 60
+release
+wait 40
+snap wave1
+say G
+tap B 2
+wait 2
+snap swing1
+wait 4
+tap B 2
+wait 3
+snap swing2
+wait 4
+tap B 2
+wait 4
+snap swing3
+wait 20
+tap A 2
+wait 8
+tap B 2
+wait 4
+snap plunge
+wait 30
+say G
+tap A+B 2
+wait 8
+snap lunge
+wait 40
+say G

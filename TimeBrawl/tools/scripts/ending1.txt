@@ -1,0 +1,12 @@
+# The castle's ending for hero 1: the king, the portal, the cloaked figure.
+say C 1
+say T 3
+wait 2
+say J
+wait 40
+say X
+rec start 2
+wait 400
+rec stop ending
+snap after
+say G

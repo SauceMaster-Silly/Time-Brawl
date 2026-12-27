@@ -1,0 +1,42 @@
+# The first wave: walk up, wait for the goons, fight.
+say C 0
+wait 2
+hold RIGHT
+wait 75
+release
+wait 70
+snap goons_arrive
+say G
+rec start 2
+tap B 2
+wait 3
+tap B 2
+wait 3
+tap B 2
+wait 12
+tap B 2
+wait 3
+tap B 2
+wait 3
+tap B 2
+wait 12
+snap mid
+say G
+hold LEFT
+wait 10
+release
+tap B 2
+wait 3
+tap B 2
+wait 3
+tap B 2
+wait 30
+tap B 2
+wait 3
+tap B 2
+wait 3
+tap B 2
+wait 30
+rec stop fight
+snap after
+say G

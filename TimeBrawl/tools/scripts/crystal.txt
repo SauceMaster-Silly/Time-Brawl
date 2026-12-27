@@ -1,0 +1,11 @@
+# The red diamond after stage 2's boss.
+say C 2
+say T 1
+wait 2
+say J
+wait 40
+say X
+rec start 2
+wait 300
+rec stop crystal
+say G
