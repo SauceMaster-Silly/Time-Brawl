@@ -14,10 +14,10 @@ int16_t portalX, portalY;
 
 const CharDef CHARS[CH_COUNT] = {
     // name      hp dmg rng spd  outfit  accent  hair
-    { "SWORD",    2, 2,  2,  2,  C_P1,   C_RED,  C_DARK },
-    { "CANE",     3, 2,  2,  1,  C_P2,   C_GOLD, C_DARK },
-    { "FISTS",    1, 3,  1,  3,  C_RED,  C_GOLD, C_DARK },
-    { "YOYO",     2, 1,  3,  2,  C_GOLD, C_RED,  C_P1 },
+    { "RIVEN",    2, 2,  2,  2,  C_P1,   C_RED,  C_DARK },
+    { "VANCE",    3, 2,  2,  1,  C_P2,   C_GOLD, C_DARK },
+    { "PATCH",    1, 3,  1,  3,  C_RED,  C_GOLD, C_DARK },
+    { "PIP",      2, 1,  3,  2,  C_GOLD, C_RED,  C_P1 },
 };
 static const int16_t HP_OF[4]    = { 0, 10, 14, 18 };   // health
 static const int16_t DMG_OF[4]   = { 0, 2, 3, 4 };      // per hit (a goon has 9)
@@ -50,7 +50,6 @@ static const Swing YOYO_COMBO[3] = {
 };
 static const Swing CUTLASS    = { 6, 3, 12, -56, 44, 0, 100 };
 static const Swing BIG_CUTLASS = { 10, 4, 14, -64, 44, SW_KD | SW_BIG, 100 };
-static const Swing CANE_AIR   = { 1, 5, 4, -64, 64, 0, 100 };   // placeholder air swing
 static const Swing PUNCH      = { 10, 3, 14, 0, 0, SW_THRUST, 100 };
 static const Swing CLUB       = { 12, 3, 14, -64, 40, 0, 100 };
 static const Swing BIG_PUNCH  = { 14, 4, 18, -20, 20, SW_THRUST | SW_KD | SW_BIG, 100 };
@@ -152,7 +151,7 @@ uint8_t weaponOf(const Fighter &f) {
 
 const Swing *swingOf(const Fighter &f) {
     if (isPlayer(f)) {
-        if (f.act == AIRATK) return f.kind == CH_CANE ? &CANE_AIR : nullptr;
+        if (f.act == AIRATK) return nullptr;
         static const Swing *const COMBOS[CH_COUNT] = { SWORD_COMBO, CANE_COMBO, FISTS_COMBO, YOYO_COMBO };
         return COMBOS[f.kind] + f.combo;
     }
@@ -501,6 +500,7 @@ static void playerTick(uint8_t held, uint8_t hit) {
             p.airUsed = true; p.act = AIRATK; p.t = 0; p.hitMask = 0;
             if (p.kind == CH_SWORD) { p.vz = -100; p.vx = p.face * 12; p.angle = p.lastAngle = 64; }
             if (p.kind == CH_YOYO) p.angle = p.lastAngle = 0;
+            if (p.kind == CH_CANE) { p.vz = -72; p.angle = p.lastAngle = 72; }   // the cane points down
             if (p.kind == CH_FISTS) {
                 p.queued = p.meter >= METER_THROW;      // a grab, or just a punch
                 p.vz = -64; p.vx = p.face * 56;         // a steep dive at them
@@ -538,9 +538,26 @@ static void playerTick(uint8_t held, uint8_t hit) {
             fistsLunge(p);
             if (p.act == AIRATK && fall(p)) { p.act = IDLE; p.t = 0; p.queued = false; }
         } else {
+            // The dive: fly down at the nearest enemy, and land with a small blast.
+            int i = throwTarget(p, 0xFF);
+            if (i >= 0) {
+                const Fighter &e = S.e[i];
+                int dx = (int)((e.x - p.x) >> 4), dy = (int)((e.y - p.y) >> 4);
+                p.vx = (int16_t)(dx > 1 ? 64 : dx < -1 ? -64 : 0);
+                p.face = dx < 0 ? -1 : 1;
+                p.y += dy > 0 ? 16 : dy < 0 ? -16 : 0;
+            }
             p.x += p.vx;
-            if (!swingTick(p, CANE_AIR)) { p.act = JUMP; }
-            if (fall(p)) { p.act = IDLE; p.t = 0; }
+            if (fall(p)) {
+                S.shake = 4; S.snd |= SND_LAND;
+                spark(p.x + p.face * 6 * 16, p.y, 1);
+                for (uint8_t k = 0; k < MAXE; k++) {
+                    Fighter &e = S.e[k];
+                    if (!e.alive || e.act == DEAD || e.act == DOWN || e.z > 12 * 16) continue;
+                    if (iabs((int)((e.x - p.x) >> 4)) < 18 && iabs((int)((e.y - p.y) >> 4)) < 9) hurt(p, e, dmgOf(p, 150), 1);
+                }
+                p.act = IDLE; p.t = 0;
+            }
         }
         break;
     case HELD:
@@ -588,7 +605,7 @@ static void playerTick(uint8_t held, uint8_t hit) {
             }
             if (p.t >= 52) { p.act = IDLE; p.t = 0; p.face = p.side; }
         } else if (p.kind == CH_YOYO) {
-            // Placeholder: the propeller hat lifts you up and the yo-yo
+            // The propeller hat lifts you up and the yo-yo
             // circles round you in a big ring; the last lap knocks down.
             p.t++;
             int r = reachOf(p) + 4;

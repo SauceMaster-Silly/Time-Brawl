@@ -385,6 +385,14 @@ static void cityScene() {
     for (int sx = -(camX % 24); sx < 128; sx += 24) gfx_fillRect(sx, 103, 12, 2, C_GLOW);
 }
 
+// A filled trapezoid, centred on x: w0 wide-ish at the top, w1 at the bottom (half widths).
+static void trap(int x, int y, int h, int w0, int w1, uint8_t c) {
+    for (int k = 0; k < h; k++) {
+        int w = w0 + (w1 - w0) * k / h;
+        gfx_hline(x - w, y + k, 2 * w + 1, c);
+    }
+}
+
 static void jungleScene(uint32_t f) {
     gfx_fillRect(0, 12, 128, 60, C_SKY);
     gfx_dither(0, 12, 128, 14, C_GLOW, 0);
@@ -392,9 +400,7 @@ static void jungleScene(uint32_t f) {
     int off = camX / 4;
     for (int i = off / 70 - 1; i <= off / 70 + 2; i++) {
         int vx = i * 70 - off + 30, peak = 26 + (hash(i) & 7);
-        const int16_t tri[8] = { (int16_t)((vx - 34) * 16), 66 * 16, (int16_t)((vx - 6) * 16), (int16_t)(peak * 16),
-                                 (int16_t)((vx + 6) * 16), (int16_t)(peak * 16), (int16_t)((vx + 34) * 16), 66 * 16 };
-        fillConvex(tri, 4, C_FAR);
+        trap(vx, peak, 66 - peak, 6, 34, C_FAR);
         gfx_fillRect(vx - 5, peak, 11, 2, C_GLOW);
         int puff = (int)((f / 6 + i * 3) % 12);
         gfx_fillCircle(vx + puff / 3, peak - 3 - puff, 2 + puff / 4, C_DARK);
@@ -679,9 +685,8 @@ static void drawSpark(const Spark &s) {
 // The crystals that end the later stages: a red diamond, a yellow orb.
 static void drawCrystal(int x, int y, uint8_t kind, uint32_t f) {
     if (kind == 1) {
-        const int16_t d[8] = { (int16_t)(x * 16), (int16_t)((y - 7) * 16), (int16_t)((x + 5) * 16), (int16_t)(y * 16),
-                               (int16_t)(x * 16), (int16_t)((y + 7) * 16), (int16_t)((x - 5) * 16), (int16_t)(y * 16) };
-        fillConvex(d, 4, C_RED);
+        trap(x, y - 7, 7, 0, 5, C_RED);
+        trap(x, y, 8, 5, 0, C_RED);
         gfx_line(x, y - 7, x + 5, y, C_BLACK); gfx_line(x + 5, y, x, y + 7, C_BLACK);
         gfx_line(x, y + 7, x - 5, y, C_BLACK); gfx_line(x - 5, y, x, y - 7, C_BLACK);
         gfx_line(x - 2, y - 2, x, y - 5, C_WHITE);              // the shine

@@ -6,7 +6,7 @@ each era, then into a time portal to the next one.
 
 ![gameplay](docs/gameplay.gif)
 
-Version 0.6 has four heroes and four stages (2026 A.D. city,
+Version 0.6.2 has four heroes (Riven, Vance, Patch and Pip) and four stages (2026 A.D. city,
 65,000,000 B.C., a pirate ship in 1720 A.D., and a castle in 1350 A.D.), each
 with three waves of enemies and a boss. Play alone, or with up to four over
 LoRa radio (see [Multiplayer](#multiplayer)).
@@ -25,11 +25,11 @@ and you follow. To be continued...
 
 ![Grabbing the red diamond and warping out](docs/crystal.gif)
 
-| Brawler | Cane special | Pterodactyls |
+| Patch (fists) | Vance's special | Pterodactyls |
 |---|---|---|
 | ![brawler](docs/brawler.gif) | ![cane](docs/cane-special.gif) | ![pterodactyls](docs/pterodactyls.gif) |
 
-| Yo-yo kid | Cutlass pirates | The captain and the cannons |
+| Pip (yo-yo) | Cutlass pirates | The captain and the cannons |
 |---|---|---|
 | ![yo-yo](docs/yoyo.gif) | ![pirates](docs/pirates.gif) | ![captain](docs/captain.gif) |
 
@@ -130,7 +130,7 @@ python3 tools/mprun.py out/mp4 tools/scripts/mp/q0.txt tools/scripts/mp/q1.txt t
 
 ![character select](docs/charsel.png)
 
-| | Sword | Cane | Fists | Yo-yo |
+| | Riven (sword) | Vance (cane) | Patch (fists) | Pip (yo-yo) |
 |---|---|---|---|---|
 | HP | 2 | 3 | 1 | 2 |
 | Damage | 2 | 2 | 3 | 1 |
@@ -138,8 +138,8 @@ python3 tools/mprun.py out/mp4 tools/scripts/mp/q0.txt tools/scripts/mp/q1.txt t
 | Speed | 2 | 1 | 3 | 2 |
 | Look | headband | top hat, monocle | eyepatch, boxing gloves | glasses, propeller hat |
 | Combo | slash down, slash up, stab | swipe down, swipe up, spin (hits both sides) | punch, punch with the other hand, uppercut | swipe up, swipe down, then the yo-yo stays out spinning for 1.5 s, hitting whatever's there every 8 frames |
-| Air attack | stabs the ground | *placeholder:* swings the cane over | lunge (see below) | spin attack (hits both sides) and float down: gravity drops to 90% (`FLOAT_PCT`) |
-| Special | lunge: dashes through everyone in front | tosses the cane up, catches it in the other hand, spins with it | a punch, a flurry of punches, an uppercut, then punches them back down into the ground | *placeholder:* the propeller lifts you up while the yo-yo circles round you; the last lap knocks enemies down |
+| Air attack | stabs the ground | dives down at the nearest enemy; the landing blast knocks down everyone close by | lunge (see below) | spin attack (hits both sides) and float down: gravity drops to 75% (`FLOAT_PCT`) |
+| Special | lunge: dashes through everyone in front | tosses the cane up, catches it in the other hand, spins with it | a punch, a flurry of punches, an uppercut, then punches them back down into the ground | the propeller lifts you up while the yo-yo circles round you; the last lap knocks enemies down |
 
 The 3rd hit of a combo knocks enemies down. Enemies can only be hit
 when they're on about the same row of the street as you. You can't be
@@ -224,8 +224,9 @@ SP, `say Y d` lines the enemies up d px in front of you.
 
 ## Size and speed
 
-- Flash: 50.9 KB of 50.9 KB. It's full: there are about 40 bytes left.
+- Flash: 50.9 KB of 50.9 KB. It's full: there are about 120 bytes left.
 - RAM: 13.2 KB of 18.4 KB.
+- Estimated render time on the device: about 6 ms per frame on average (19 ms at worst, in the captain's fight), out of 33 ms at 30 fps.
 
 ### Why the game data isn't on the SD card (yet)
 
@@ -240,12 +241,9 @@ stage 4.
 
 The SD card becomes worth it when the game needs big things like more sprites,
 music, or long cutscene text. Then that data can go in a `TIMEBRWL.DAT` file.
-- Estimated render time on the device: about 6 ms per frame on average (19 ms at worst, in the captain's fight), out of 33 ms at 30 fps.
 
 ## Next steps
 
-1. Names for the heroes.
-2. The cane's real air attack, and the yo-yo kid's real special.
-3. Testing multiplayer on real radios.
-4. More eras: the Wild West, the future.
-5. Throwing enemies at the screen, Turtles in Time style.
+1. Testing multiplayer on real radios.
+2. More eras: the Wild West, the future.
+3. Throwing enemies at the screen, Turtles in Time style.
