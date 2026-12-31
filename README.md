@@ -24,8 +24,16 @@ four over LoRa radio (see [Multiplayer](#multiplayer)).
 
 ## Playing it
 
-Copy `TimeBrawl/TIMEBRWL.CHG` into the `GAMES` folder of the CHGame's SD card,
-then pick **TIME BRAWL** in the menu. This build is for **Rev0** boards.
+**[`TimeBrawl/TimeBrawl.chgame`](TimeBrawl/TimeBrawl.chgame)** is the game for both boards (Rev0 and Rev1/Rev 1.5),
+the file for game jams, the web emulator and `chgame cart deploy`.
+
+On a Rev0, you can also copy `TimeBrawl/TIMEBRWL.CHG` into the `GAMES` folder
+of the SD card, then pick **TIME BRAWL** in the menu.
+
+Multiplayer needs a Rev0: on Rev1 boards the radio's pins are the left and
+right buttons, so the Rev1 version has no radio (online play says **NO RADIO
+FOUND!**). Everything else is the same. The Rev1 version hasn't been tried on
+a real Rev1 board yet.
 
 After stage 1's boss a time portal opens. After the later bosses a crystal
 appears: a red diamond in stage 2, a yellow orb in stage 3. Your hero grabs it,
@@ -245,11 +253,13 @@ It carries the box art (`docs/cart.png`, drawn by `python3 tools/cart_art.py`):
 
 ![box art](TimeBrawl/docs/cart.png)
 
-To rebuild the file after a change:
+To rebuild the files after a change (`chgame export` makes
+`build/TimeBrawl.chgame` from `chgame.json`, a build for each board):
 
 ```bash
 chgame --board rev0 build
 chgame pack pack build/rev0/release/TimeBrawl.ino.bin TIMEBRWL.CHG --title "TIME BRAWL" --image docs/cart.png --device rev0
+chgame export
 ```
 
 Debug commands for scripts (`say M` prints the radio's state): `say G` prints the state, `say C n` starts with
@@ -259,7 +269,7 @@ SP, `say Y d` lines the enemies up d px in front of you.
 
 ## Size and speed
 
-- Flash: 50,940 of 50,944 B. It's full: 4 bytes left.
+- Flash: 50,928 of 50,944 B on Rev0 (16 bytes left); 45,452 B on Rev1, which has no radio.
 - RAM: 13.2 KB of 18.4 KB.
 - Estimated render time on the device: about 6 ms per frame on average (19 ms at worst, in the captain's fight), out of 33 ms at 30 fps (measured in version 0.4).
 
@@ -295,7 +305,7 @@ How the room was made instead:
 | 0.5 | Multiplayer fixes after the first real-radio test |
 | 0.6 | The name Time Brawl, stage 4: the castle, the cutscene, running; then Vance's dive, the heroes' names, the floating fix |
 | 1.0 | The cloaked figure's fight, cars and dolphins |
-| 1.0.1 | Full health and 5 lives for the cloaked figure's fight |
+| 1.0.1 | Full health and 5 lives for the cloaked figure's fight; `TimeBrawl.chgame` for both boards |
 
 ## Next steps
 

@@ -1126,8 +1126,8 @@ static void endingTick() {
     if (t < CS_PORTAL) {                        // into place, facing the king
         moveToward(p, (int32_t)(S.camX + 34 + S.me * 6) * 16, (int32_t)(94 + S.me * 6) * 16, spd);
         p.face = 1;
-    } else if (t == CS_HIT && !S.out) {         // knocked back (no damage)
-        p.act = HURT; p.t = 0; p.vx = -40; p.flash = 4;
+    } else if (t == CS_HIT) {                   // knocked back (no damage)
+        p.act = HURT; p.t = 0; p.vx = -40;
     } else if (t >= CS_FOLLOW && p.act != HURT) {   // after it, into the portal
         moveToward(p, (int32_t)(S.camX + 104) * 16, 94 * 16, spd);
         p.face = 1;

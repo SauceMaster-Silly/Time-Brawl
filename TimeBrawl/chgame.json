@@ -1,6 +1,11 @@
 {
+  "id": "timebrawl",
   "title": "TIME BRAWL",
-  "author": "Jo's son & Jo (pinhigh.dev)",
+  "author": "SauceMaster-Silly",
+  "version": "1.0.1",
+  "description": "A time-travel beat 'em up inspired by Turtles in Time. Four heroes, four eras, and a cloaked figure behind it all. Play alone or with up to four over LoRa radio.",
   "genre": "Action",
+  "url": "https://github.com/SauceMaster-Silly/Time-Brawl",
+  "sourceUrl": "https://github.com/SauceMaster-Silly/Time-Brawl",
   "cartImage": "docs/cart.png"
 }

@@ -6,7 +6,7 @@
 // config mode is lost, so one is thrown away.
 #pragma GCC optimize("Os")
 #include "Link.h"
-#ifndef CHSIM
+#if !defined(CHSIM) && !defined(ARDUINO_CHGAME_REV1)
 #include <Arduino.h>
 #include <string.h>
 
@@ -126,6 +126,17 @@ uint32_t entropy() {
     const volatile uint32_t *id = (const volatile uint32_t *)0x1FFFF7E8;       // the chip's own number
     return (id[0] ^ id[1] * 2654435761u ^ id[2] * 40503u) + micros() * 7919u;
 }
+}
+#elif !defined(CHSIM)
+// Rev1 boards: the radio's pins on Rev0 (PC0, PC3) are Rev1's left and right
+// buttons, and Rev1 has no GPIO header, so no radio here: online play says
+// there's no radio, and everything else plays as usual.
+#include <Arduino.h>
+namespace lora {
+bool begin() { return false; }
+bool send(const uint8_t *, int) { return false; }
+int recv(uint8_t *) { return 0; }
+uint32_t entropy() { return micros(); }
 }
 #else
 // The simulator: up to four of them, joined through tools/linkhub.py (the

@@ -2,6 +2,7 @@
 // for Vector Zone and Gunn Co., and set up the same way.
 //   TX (PA2) -> RXD   RX (PA3) <- TXD   GPIO1 (PC0) -> M0   GPIO2 (PC3) -> M1
 //   GPIO3 (PA0) <- AUX   3V3 -> VCC   GND -> GND
+// Rev0 only: Rev1 boards have no radio (Link.cpp).
 // On the air a packet is B6, length, the bytes, a CRC-8.
 #pragma once
 #include <stdint.h>
