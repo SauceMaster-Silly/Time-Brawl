@@ -10,7 +10,7 @@ enemies and the story. Built with Claude.
 
 ![gameplay](docs/gameplay.gif)
 
-**Version 1.0** has four heroes (Riven, Vance, Patch and Pip) and four stages:
+**Version 1.0.1** has four heroes (Riven, Vance, Patch and Pip) and four stages:
 
 | Stage | Era | Boss | Ends with |
 |---|---|---|---|
@@ -34,7 +34,9 @@ holds it up, and warps out in a beam of light.
 At the end of the castle, the beaten king gets ready to fight you with his
 rapier, but a black and yellow portal opens. A cloaked figure walks out,
 strikes the king down, then hits you. Your hero has something to say about it
-(each hero says something different), and then you fight it.
+(each hero says something different), and then you fight it. Before the
+fight your health fills up and you get 5 lives, and in multiplayer anyone who
+was out of lives comes back in.
 
 The cloaked figure is the last boss, and it has every move in the game: any
 hero's swings (Riven's, Vance's, Patch's and Pip's), the captain's dash, the
@@ -257,7 +259,7 @@ SP, `say Y d` lines the enemies up d px in front of you.
 
 ## Size and speed
 
-- Flash: 50,936 of 50,944 B. It's full: 8 bytes left.
+- Flash: 50,940 of 50,944 B. It's full: 4 bytes left.
 - RAM: 13.2 KB of 18.4 KB.
 - Estimated render time on the device: about 6 ms per frame on average (19 ms at worst, in the captain's fight), out of 33 ms at 30 fps (measured in version 0.4).
 
@@ -293,6 +295,7 @@ How the room was made instead:
 | 0.5 | Multiplayer fixes after the first real-radio test |
 | 0.6 | The name Time Brawl, stage 4: the castle, the cutscene, running; then Vance's dive, the heroes' names, the floating fix |
 | 1.0 | The cloaked figure's fight, cars and dolphins |
+| 1.0.1 | Full health and 5 lives for the cloaked figure's fight |
 
 ## Next steps
 

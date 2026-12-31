@@ -914,16 +914,16 @@ void renderOver(uint16_t t) {
 
 void renderEnding(uint16_t t) {
     gfx_clear(C_BLACK);
-    centered(20, "WHO WAS THAT?", C_GOLD);
-    centered(30, "AND WHERE DOES", C_WHITE);
-    centered(38, "THAT PORTAL GO?", C_WHITE);
-    if (t > 60) centered(52, "AFTER THEM!", C_GOLD);
-    if (t > 120) centered(72, "TO BE", C_WHITE, true);
-    if (t > 120) centered(86, "CONTINUED...", C_WHITE, true);
-    char b[8];
-    num(b, S.score, 6);
-    text35(2, 120, "SCORE", C_FLOOR);
-    text35(26, 120, b, C_WHITE);
+    centered(24, "WHO WAS THAT?", C_GOLD);
+    centered(34, "AND WHERE DOES THAT PORTAL GO?", C_WHITE);
+    if (t > 60) centered(50, "AFTER THEM!", C_GOLD);
+    if (t > 120) {
+        centered(72, "TO BE", C_WHITE, true);
+        centered(86, "CONTINUED...", C_WHITE, true);
+    }
+    char b[14] = "SCORE ";
+    num(b + 6, S.score, 6);
+    text35(2, 120, b, C_WHITE);
 }
 
 // ---------------------------------------------------------------------------

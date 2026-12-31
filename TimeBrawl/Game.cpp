@@ -1132,6 +1132,9 @@ static void endingTick() {
         moveToward(p, (int32_t)(S.camX + 104) * 16, 94 * 16, spd);
         p.face = 1;
     } else if (p.act != HURT) { p.act = IDLE; p.face = 1; }
+    if (t >= CS_TALK && t < CS_LEAVE) {         // ready for the last fight: full health, 5 lives,
+        p.hp = p.hpMax; S.lives = 5; S.out = false;   // and anyone who was out is back in
+    }
     if (S.host && t == CS_LEAVE) {
         // After the hero's words: the fight. Beaten, the figure goes back
         // into its portal at CS_LEAVE + 1 (enemyTick).

@@ -1,0 +1,15 @@
+# Before the cloaked figure: full health and 5 lives (even after losing some).
+say C 2
+say T 3
+wait 2
+say J
+wait 300
+say G
+say X
+wait 268
+say G
+wait 60
+say X
+wait 330
+snap theend
+say G
