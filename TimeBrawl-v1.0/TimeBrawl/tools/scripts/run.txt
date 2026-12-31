@@ -1,0 +1,18 @@
+# Running: walk right for 20 frames, then double-tap and hold for 20 frames.
+say C 1
+say T 0
+wait 60
+say G
+hold RIGHT
+wait 20
+release
+say G
+wait 10
+tap RIGHT 3
+wait 5
+hold RIGHT
+rec start 1
+wait 20
+release
+rec stop run
+say G

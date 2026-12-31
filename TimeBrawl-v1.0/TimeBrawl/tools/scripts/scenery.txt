@@ -1,0 +1,13 @@
+# The new background life: cars in the city, dolphins at sea.
+say C 0
+say T 0
+wait 2
+rec start 4
+wait 200
+rec stop cars
+say T 2
+wait 2
+rec start 2
+wait 160
+rec stop dolphins
+say G

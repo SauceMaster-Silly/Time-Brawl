@@ -1,0 +1,37 @@
+# The float bug: get hit in the air (jump attacks into a crowd), then check you land.
+say C 0
+say T 0
+wait 2
+hold RIGHT
+wait 100
+release
+wait 120
+say Y 40
+say H
+tap A 1
+wait 4
+tap B 1
+wait 3
+tap A 1
+wait 4
+tap B 1
+wait 3
+tap A 1
+wait 4
+tap B 1
+wait 3
+tap A 1
+wait 4
+tap B 1
+wait 3
+tap A 1
+wait 4
+tap B 1
+wait 3
+tap A 1
+wait 4
+tap B 1
+wait 40
+say G
+wait 60
+say G

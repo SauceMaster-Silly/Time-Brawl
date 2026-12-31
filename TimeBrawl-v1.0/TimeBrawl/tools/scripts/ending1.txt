@@ -1,0 +1,18 @@
+# The castle's ending for hero 1: the king, the cloaked figure's fight, then after it.
+say C 1
+say T 3
+wait 2
+say J
+wait 40
+say X
+wait 268
+say H
+rec start 2
+wait 400
+rec stop fight
+say G
+say X
+rec start 2
+wait 120
+rec stop leave
+say G

@@ -1,0 +1,36 @@
+# Two-player castle ending, the guest: watch it all.
+wait 24
+tap B
+wait 10
+tap A
+wait 300
+snap lobby
+say M
+tap RIGHT
+wait 4
+tap A
+wait 150
+say M
+say G
+say M
+tap A
+wait 60
+say G
+say M
+wait 60
+wait 60
+say T 3
+say G
+wait 120
+say J
+wait 60
+say X
+wait 300
+say G
+rec start 3
+wait 300
+rec stop fight
+say G
+say X
+wait 150
+say G

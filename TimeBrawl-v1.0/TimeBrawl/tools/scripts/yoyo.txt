@@ -1,0 +1,36 @@
+# The yo-yo kid: select screen, combo with the held yo-yo, the air spin, the special.
+wait 20
+tap A
+wait 10
+tap LEFT
+wait 8
+snap charsel
+say C 3
+wait 2
+hold RIGHT
+wait 85
+release
+wait 110
+say Y 16
+wait 1
+rec start 2
+tap B 2
+wait 3
+tap B 2
+wait 3
+tap B 2
+wait 60
+say G
+say Y 20
+tap A 2
+wait 8
+tap B 2
+wait 40
+say G
+say Y 16
+say H
+wait 1
+tap A+B 2
+wait 75
+rec stop yoyo
+say G

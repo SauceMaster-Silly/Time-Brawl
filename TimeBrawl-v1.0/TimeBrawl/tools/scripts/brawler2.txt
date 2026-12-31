@@ -1,0 +1,32 @@
+# The brawler against a lined-up wave: combo, grab-and-throw, the special.
+say C 2
+wait 2
+hold RIGHT
+wait 60
+release
+wait 130
+say Y 14
+wait 1
+rec start 2
+tap B 2
+wait 2
+tap B 2
+wait 2
+tap B 2
+wait 30
+say G
+say H
+say Y 22
+tap A 2
+wait 5
+tap B 2
+wait 40
+say G
+wait 30
+say Y 14
+say H
+wait 1
+tap A+B 2
+wait 70
+rec stop brawler
+say G

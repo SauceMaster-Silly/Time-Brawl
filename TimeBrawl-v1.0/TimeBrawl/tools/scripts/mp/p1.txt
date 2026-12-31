@@ -1,0 +1,41 @@
+# Console 1 of a two-player test: lobby, cane, fight.
+wait 24
+tap B
+wait 10
+tap A
+wait 300
+snap lobby
+say M
+tap RIGHT
+wait 4
+tap A
+wait 150
+say M
+say G
+say M
+tap A
+wait 60
+say G
+say M
+wait 60
+snap card
+wait 60
+hold RIGHT
+wait 70
+release
+wait 80
+snap fight
+rec start 3
+tap B 2
+wait 3
+tap B 2
+wait 3
+tap B 2
+wait 100
+rec stop fight
+say G
+say M
+wait 200
+say G
+say M
+snap later

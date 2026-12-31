@@ -1,0 +1,55 @@
+# Enemies fight back; then skip to each boss, the portals, stages 2 and 3, the ending.
+say C 1
+wait 2
+hold RIGHT
+wait 80
+release
+wait 150
+snap idle_hits
+say G
+say J
+wait 60
+snap boss
+say G
+rec start 3
+hold LEFT
+wait 10
+release
+wait 100
+tap A+B 2
+wait 40
+rec stop boss
+say G
+say X
+wait 80
+snap clear
+wait 50
+snap portal
+wait 100
+snap entering
+wait 40
+say G
+snap card2
+wait 90
+snap jungle
+hold RIGHT
+wait 80
+release
+wait 90
+snap cavemen
+say G
+say J
+wait 90
+snap boss2
+say X
+wait 320
+snap card3
+wait 90
+say G
+say J
+wait 150
+snap boss3
+say X
+wait 320
+snap ending
+say G

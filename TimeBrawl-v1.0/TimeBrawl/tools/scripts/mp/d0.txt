@@ -1,0 +1,23 @@
+# Two-player test, console 0 (the guest): walk (the scrolling), then the
+# host runs out of lives (the game goes on), then this one does (game over).
+wait 20
+tap B
+wait 10
+tap A
+wait 300
+tap A
+wait 260
+hold RIGHT
+rec start 1
+wait 100
+rec stop scroll
+release
+wait 100
+say G
+wait 200
+say G
+snap hostout
+say D
+wait 150
+say G
+snap over
