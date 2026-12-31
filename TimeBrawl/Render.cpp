@@ -74,20 +74,23 @@ static Look lookOf(const Fighter &f) {
         return { HEADS[f.kind],
                  c.colour, c.accent, c.hair, 1 };
     }
-    switch (f.kind) {
-    case E_THROWER: return { HEAD_GOON, C_ENEMY, C_GOLD, C_DARK, 1 };
-    case E_CAVE:    return { HEAD_CAVE, C_GOLD, C_DARK, C_DARK, 1 };
-    case E_ROCKER:  return { HEAD_CAVE, C_GOLD, C_RED, C_DARK, 1 };
-    case E_BOSS1:   return { HEAD_GOON, C_ENEMY, C_RED, C_DARK, 2 };
-    case E_BOSS2:   return { HEAD_CAVE, C_GOLD, C_RED, C_WHITE, 2 };
-    case E_PIRATE:  return { HEAD_PIRATE, C_WHITE, C_RED, C_DARK, 1 };
-    case E_BOSS3:   return { HEAD_CAPTAIN, C_RED, C_GOLD, C_DARK, 2 };
-    case E_KNIGHT:  return { HEAD_KNIGHT, C_TRIM, C_RED, C_DARK, 1 };
-    case E_AXE:     return { HEAD_AXE, C_SKIN, C_RED, C_RED, 1 };
-    case E_BOSS4:   return { HEAD_KING, C_ENEMY, C_GOLD, C_WHITE, 2 };
-    case E_VILLAIN: return { HEAD_HOOD, C_DARK, C_GOLD, C_DARK, 1 };
-    default:        return { HEAD_GOON, C_ENEMY, C_DARK, C_DARK, 1 };
-    }
+    // Each enemy's look, by kind (E_GOON ... E_VILLAIN; the pterodactyl draws its own).
+    static const Look LOOKS[E_TYPES] = {
+        { HEAD_GOON, C_ENEMY, C_DARK, C_DARK, 1 },     // goon
+        { HEAD_GOON, C_ENEMY, C_GOLD, C_DARK, 1 },     // wrench thrower
+        { HEAD_CAVE, C_GOLD, C_DARK, C_DARK, 1 },      // caveman
+        { HEAD_CAVE, C_GOLD, C_RED, C_DARK, 1 },       // rock thrower
+        { HEAD_GOON, C_ENEMY, C_RED, C_DARK, 2 },      // stage 1 boss
+        { HEAD_CAVE, C_GOLD, C_RED, C_WHITE, 2 },      // stage 2 boss
+        { HEAD_GOON, C_ENEMY, C_DARK, C_DARK, 1 },     // (pterodactyl)
+        { HEAD_PIRATE, C_WHITE, C_RED, C_DARK, 1 },    // pirate
+        { HEAD_CAPTAIN, C_RED, C_GOLD, C_DARK, 2 },    // the captain
+        { HEAD_KNIGHT, C_TRIM, C_RED, C_DARK, 1 },     // knight
+        { HEAD_AXE, C_SKIN, C_RED, C_RED, 1 },         // axe man
+        { HEAD_KING, C_ENEMY, C_GOLD, C_WHITE, 2 },    // the king
+        { HEAD_HOOD, C_DARK, C_GOLD, C_DARK, 2 },      // the cloaked figure
+    };
+    return LOOKS[f.kind];
 }
 
 // A line `th` px thick.
@@ -297,7 +300,6 @@ static void drawFighter(const Fighter &f, uint32_t frame) {
         int half = 1 + iabs(cos256((int16_t)(frame * spin))) * 4 / 64;
         gfx_pixel(px, py, C_BLACK);
         gfx_hline(px - half, py - 1, half * 2 + 1, C_RED);
-        gfx_pixel(px - half, py - 1, C_BLACK); gfx_pixel(px + half, py - 1, C_BLACK);
     }
 
     if (w == W_GLOVE) {
@@ -350,7 +352,7 @@ static void drawFighter(const Fighter &f, uint32_t frame) {
 
 static uint16_t hash(int v) { uint32_t h = (uint32_t)v * 2654435761u; return (uint16_t)(h >> 16); }
 
-static void cityScene() {
+static void cityScene(uint32_t f) {
     gfx_fillRect(0, 12, 128, 60, C_SKY);
     // A dusk band near the horizon.
     gfx_dither(0, 40, 128, 26, C_FAR, 0);
@@ -375,6 +377,14 @@ static void cityScene() {
                 bool lit = hash(wx + off + wy * 7 + i) & 3;
                 gfx_fillRect(wx, wy, 3, 4, lit ? C_GLOW : C_FAR);
             }
+    }
+    // Cars on the street behind, one each way.
+    for (int k = 0; k < 2; k++) {
+        int cx = (int)((k ? 4000 - f : f * 2) + k * 90 - camX / 2 + 4000) % 200 - 36;
+        uint8_t c = k ? C_P1 : C_RED;
+        gfx_fillRect(cx, 59, 20, 5, c);
+        gfx_fillRect(cx + 5, 55, 10, 4, c);
+        gfx_hline(cx + 3, 64, 14, C_BLACK);
     }
     // Sidewalk, curb and street (full speed).
     gfx_fillRect(0, 66, 128, 15, C_FLOOR);
@@ -449,6 +459,15 @@ static void shipScene(uint32_t f) {
         int wx = (int)((hash(i + 50) & 127) - off + (int)(f / 4)) & 127;
         gfx_hline(wx, 48 + (i * 5) % 11, 4, (i & 1) ? C_GLOW : C_WHITE);
     }
+    // Now and then a dolphin leaps out of the sea.
+    int dp = (int)(f % 150);
+    if (dp < 36) {
+        int dx = (int)(hash(f / 150) & 63) + 24 + dp, dy = 54 - dp * (36 - dp) / 22;
+        gfx_fillEllipse(dx, dy, 5, 2, C_DARK);
+        gfx_vline(dx - 1, dy - 4, 2, C_DARK);               // the fin
+        gfx_fillRect(dx + (dp < 18 ? -7 : 5), dy + (dp < 18 ? 1 : -2), 3, 2, C_DARK);   // the tail
+        gfx_pixel(dx + (dp < 18 ? 3 : -3), dy - 1, C_WHITE);
+    }
     // Masts and sails, standing on the deck (full speed).
     for (int i = camX / 112 - 1; i <= camX / 112 + 2; i++) {
         int mx = i * 112 - camX + 70;
@@ -484,6 +503,7 @@ static void shipScene(uint32_t f) {
 
 // The cannon: a marker blinking on the deck (faster near the end), then
 // the ball dropping, then the smoke.
+static void portalAt(int x, int y, int grow, bool dark, uint32_t f);
 static void drawCannon(uint32_t f) {
     const Cannon &c = S.cannon;
     if (c.state == CN_WAIT) return;
@@ -492,14 +512,15 @@ static void drawCannon(uint32_t f) {
         int left = c.warn - c.t;
         int period = left > 60 ? 8 : left > 30 ? 4 : 2;
         bool on = (c.t / period) & 1;
+        if (STAGES[S.stage].scene == 3) portalAt(x, y - 40, 8, true, f);     // the figure's portal, over you
         gfx_fillEllipse(x, y, 14, 5, on ? C_RED : C_BLACK);
         gfx_fillEllipse(x, y, 12, 4, C_FLOOR);
         gfx_fillEllipse(x, y, 7, 2, on ? C_BLACK : C_RED);
-        if (on) { text35(x - 1, y - 14, "!", C_RED); gfx_line(x - 3, y - 1, x + 3, y + 1, C_RED); gfx_line(x - 3, y + 1, x + 3, y - 1, C_RED); }
+        if (on) text35(x - 1, y - 14, "!", C_RED);
     } else if (c.state == CN_FALL) {
         int z = (int)(c.z >> 4);
         gfx_fillEllipse(x, y, 4 + (90 - z) / 12, 2, C_DARK);
-        gfx_fillCircle(x, y - z, 4, C_BLACK);
+        gfx_fillCircle(x, y - z, 4, STAGES[S.stage].scene == 3 ? C_TRIM : C_BLACK);   // a ball, or the figure's rock
         gfx_pixel(x - 1, y - z - 2, C_WHITE);
     } else {
         int r = 6 + c.t;
@@ -565,8 +586,7 @@ static void say(int x, int y, const char *s, uint8_t c) {
 }
 
 // The castle's ending, drawn from the clock (the same on every console).
-static void drawEnding(uint32_t f) {
-    int t = S.timer;
+static void drawEnding(uint32_t f, int t) {
     const int KX = 84, KY = 96, PX = 108, PY = 80;
     // The portal.
     int grow = t < CS_PORTAL ? 0 : t < CS_PORTAL + 20 ? t - CS_PORTAL : t < CS_GONE ? 20 : 20 - (t - CS_GONE);
@@ -687,8 +707,6 @@ static void drawCrystal(int x, int y, uint8_t kind, uint32_t f) {
     if (kind == 1) {
         trap(x, y - 7, 7, 0, 5, C_RED);
         trap(x, y, 8, 5, 0, C_RED);
-        gfx_line(x, y - 7, x + 5, y, C_BLACK); gfx_line(x + 5, y, x, y + 7, C_BLACK);
-        gfx_line(x, y + 7, x - 5, y, C_BLACK); gfx_line(x - 5, y, x, y - 7, C_BLACK);
         gfx_line(x - 2, y - 2, x, y - 5, C_WHITE);              // the shine
         gfx_hline(x - 3, y, 7, C_DARK);
     } else {
@@ -697,12 +715,10 @@ static void drawCrystal(int x, int y, uint8_t kind, uint32_t f) {
         gfx_pixel(x + 2, y + 2, C_SKIN);
     }
     // Twinkles round it.
-    for (int k = 0; k < 1; k++) {
-        int a = (int)(f * 9) + k * 128;
-        int sx = x + cos256((int16_t)a) * 9 / 64, sy = y + sin256((int16_t)a) * 6 / 64;
-        gfx_pixel(sx, sy, C_WHITE);
-        if ((f + k * 4) & 4) { gfx_pixel(sx - 1, sy, C_GOLD); gfx_pixel(sx + 1, sy, C_GOLD); gfx_pixel(sx, sy - 1, C_GOLD); gfx_pixel(sx, sy + 1, C_GOLD); }
-    }
+    int a = (int)(f * 9);
+    int sx = x + cos256((int16_t)a) * 9 / 64, sy = y + sin256((int16_t)a) * 6 / 64;
+    if (f & 4) { gfx_hline(sx - 1, sy, 3, C_GOLD); gfx_vline(sx, sy - 1, 3, C_GOLD); }
+    gfx_pixel(sx, sy, C_WHITE);
 }
 
 static void drawPortal(uint32_t f) {
@@ -728,7 +744,7 @@ static void playfield(uint32_t f) {
     shakeX = S.shake ? ((S.shake & 1) ? 2 : -2) : 0;
     shakeY = S.shake ? ((S.shake & 2) ? 1 : -1) : 0;
     switch (STAGES[S.stage].scene) {
-    case 0:  cityScene(); break;
+    case 0:  cityScene(f); break;
     case 1:  jungleScene(f); break;
     case 2:  shipScene(f); break;
     default: castleScene(f); break;
@@ -749,7 +765,8 @@ static void playfield(uint32_t f) {
     uint8_t kind = STAGES[S.stage].crystal;
     bool gone = (S.outro == 2 && (!kind || S.timer >= 244))    // into the portal, or warped out
              || (S.outro == 3 && S.timer >= CS_GONE);          // after the cloaked figure
-    if (S.outro == 3) drawEnding(f);
+    if (S.outro == 3) drawEnding(f, S.timer);
+    else if (S.bossIdx != 0xFF && S.e[S.bossIdx].kind == E_VILLAIN) drawEnding(f, CS_GONE - 1);   // the fight: the king down, the portal open
     for (uint8_t i = 0; i < n; i++) {
         if (gone && isPlayer(*order[i])) continue;
         drawFighter(*order[i], f);
@@ -806,8 +823,7 @@ void renderPlay(uint32_t f) {
 
 void renderPause() {
     panel(34, 52, 60, 22, C_BLACK, C_GOLD);
-    int w = text35x2Width("PAUSED");
-    text35x2(64 - w / 2, 56, "PAUSED", C_WHITE);
+    centered(56, "PAUSED", C_WHITE, true);
     text35(39, 68, "B: QUIT", C_FLOOR);
 }
 
@@ -822,7 +838,7 @@ static void centered(int y, const char *s, uint8_t c, bool big) {
 void renderTitle(uint32_t f) {
     camX = (int)(f / 2) % 2000;
     shakeX = shakeY = 0;
-    cityScene();
+    cityScene(f);
     gfx_fillRect(0, 0, 128, 12, C_BLACK);
     // The heroes run across.
     static const uint8_t ROW[CH_COUNT] = { 110, 100, 118, 106 };
@@ -937,8 +953,7 @@ void renderLobby(uint32_t f) {
     gfx_clear(C_BLACK);
     char c[12] = "CODE 000";
     c[5] = (char)('0' + net::code / 100); c[6] = (char)('0' + net::code / 10 % 10); c[7] = (char)('0' + net::code % 10);
-    if (!net::code) { c[0] = 'P'; c[1] = 'U'; c[2] = 'B'; c[3] = 'L'; c[4] = 'I'; c[5] = 'C'; c[6] = 0; }
-    text35(2, 2, c, C_FLOOR);
+    text35(2, 2, net::code ? c : "PUBLIC", C_FLOOR);
     const char *st = net::status == net::SEARCHING ? "LOOKING..." : net::status == net::HOSTING ? "HOSTING" : "JOINED";
     text35(126 - text35Width(st), 2, st, net::status == net::SEARCHING ? ((f & 8) ? C_WHITE : C_FLOOR) : C_P2);
     centered(12, "LOBBY", C_GOLD, true);
@@ -973,9 +988,9 @@ void renderLobby(uint32_t f) {
         else text35(34, 92, net::status == net::HOSTING ? "WAITING FOR ALL READY" : "WAITING FOR 1P...", C_FLOOR);
         char n[24] = "PLAYERS: 0  (X1.00)";
         uint8_t cnt = net::count();
-        static const char *const MUL[5] = { "1.00", "1.00", "1.25", "1.50", "2.00" };
+        static const char MUL[] = "1.001.001.251.502.00";
         n[9] = (char)('0' + cnt);
-        memcpy(n + 14, MUL[cnt > 4 ? 4 : cnt], 4);
+        memcpy(n + 14, MUL + 4 * (cnt > 4 ? 4 : cnt), 4);
         text35(34, 104, n, C_FLOOR);
         text35(34, 114, net::myLocked ? "B: CHANGE HERO" : "B: LEAVE", C_FLOOR2);
     } else centered(100, "B: LEAVE", C_FLOOR2);

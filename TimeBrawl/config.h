@@ -2,7 +2,7 @@
 #pragma once
 #include <chgame/Config.h>
 
-#define TB_VERSION "0.6.2"
+#define TB_VERSION "1.0"
 #define TB_FPS     30           // logic and drawing rate
 
 // Sixteen colours. Slots 1-7 are the scenery and change with each era;

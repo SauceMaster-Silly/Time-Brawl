@@ -4,7 +4,7 @@ A time-travel beat 'em up for the CHGame, inspired by Turtles in Time.
 The Time Goons are jumping through history. You chase them through
 each era, then into a time portal to the next one.
 
-![gameplay](docs/gameplay.gif)
+![gameplay](TimeBrawl/docs/gameplay.gif)
 
 Version 1.0 has four heroes (Riven, Vance, Patch and Pip) and four stages (2026 A.D. city,
 65,000,000 B.C., a pirate ship in 1720 A.D., and a castle in 1350 A.D.), each
@@ -30,19 +30,19 @@ axe men). It also has a move of its own: a small portal opens right over you,
 and a rock drops out of it and explodes. Move out from under it! Beat the
 figure and it runs back into its portal, and you follow. To be continued...
 
-![The castle's ending](docs/ending.gif)
+![The castle's ending](TimeBrawl/docs/ending.gif)
 
-![The cloaked figure's fight](docs/villain.gif)
+![The cloaked figure's fight](TimeBrawl/docs/villain.gif)
 
-![Grabbing the red diamond and warping out](docs/crystal.gif)
+![Grabbing the red diamond and warping out](TimeBrawl/docs/crystal.gif)
 
 | Patch (fists) | Vance's special | Pterodactyls |
 |---|---|---|
-| ![brawler](docs/brawler.gif) | ![cane](docs/cane-special.gif) | ![pterodactyls](docs/pterodactyls.gif) |
+| ![brawler](TimeBrawl/docs/brawler.gif) | ![cane](TimeBrawl/docs/cane-special.gif) | ![pterodactyls](TimeBrawl/docs/pterodactyls.gif) |
 
 | Pip (yo-yo) | Cutlass pirates | The captain and the cannons |
 |---|---|---|
-| ![yo-yo](docs/yoyo.gif) | ![pirates](docs/pirates.gif) | ![captain](docs/captain.gif) |
+| ![yo-yo](TimeBrawl/docs/yoyo.gif) | ![pirates](TimeBrawl/docs/pirates.gif) | ![captain](TimeBrawl/docs/captain.gif) |
 
 ## Multiplayer
 
@@ -71,9 +71,9 @@ Fit the antenna before switching on. Everyone needs the same version of the game
    a hero someone else already has. **B** changes your mind.
 5. When everyone's ready, 1P presses **A** to start.
 
-![Two consoles with code 123 find each other; a third, on the public code, waits on its own](docs/lobby-code.png)
+![Two consoles with code 123 find each other; a third, on the public code, waits on its own](TimeBrawl/docs/lobby-code.png)
 
-![The lobby on three of four consoles, and the start](docs/lobby4.png)
+![The lobby on three of four consoles, and the start](TimeBrawl/docs/lobby4.png)
 
 - **Harder with more players:** enemies are tougher and there are more of
   them: x1.25 for two players, x1.5 for three, x2 for four (`DIFF` in
@@ -92,7 +92,7 @@ Fit the antenna before switching on. Everyone needs the same version of the game
   instead of holding them up. 1P's console runs the enemies, so a guest
   can't hold one.
 
-![The same fight on two consoles](docs/coop2.gif)
+![The same fight on two consoles](TimeBrawl/docs/coop2.gif)
 
 ### How it works
 
@@ -139,7 +139,7 @@ python3 tools/mprun.py out/mp4 tools/scripts/mp/q0.txt tools/scripts/mp/q1.txt t
 
 ## The heroes
 
-![character select](docs/charsel.png)
+![character select](TimeBrawl/docs/charsel.png)
 
 | | Riven (sword) | Vance (cane) | Patch (fists) | Pip (yo-yo) |
 |---|---|---|---|---|
@@ -202,7 +202,7 @@ You have 3 lives. After a game over, A continues from the same stage.
 - **Special bar:** `METER_FULL` and `METER_THROW` in `Game.h`; how fast it fills is at the top of `playerTick` in `Game.cpp`.
 - **Art:** the sprites are text pictures in `tools/sprites.py`. Edit them and run `python3 tools/sprites.py` to rebuild `Sprites.h` and `docs/sprites.png`.
 
-![sprites](docs/sprites.png)
+![sprites](TimeBrawl/docs/sprites.png)
 
 ## Building and uploading
 
@@ -219,7 +219,7 @@ chgame run tools/scripts/stages.txt out/stages    # simulator: the whole game, s
 For the SD menu, copy `TIMEBRWL.CHG` (built for Rev0) to the card's `GAMES` folder.
 It carries the box art (`docs/cart.png`, drawn by `python3 tools/cart_art.py`):
 
-![box art](docs/cart.png)
+![box art](TimeBrawl/docs/cart.png)
 
 To rebuild the file after a change:
 

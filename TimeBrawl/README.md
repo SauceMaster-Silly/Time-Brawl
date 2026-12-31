@@ -6,9 +6,11 @@ each era, then into a time portal to the next one.
 
 ![gameplay](docs/gameplay.gif)
 
-Version 0.6.2 has four heroes (Riven, Vance, Patch and Pip) and four stages (2026 A.D. city,
+Version 1.0 has four heroes (Riven, Vance, Patch and Pip) and four stages (2026 A.D. city,
 65,000,000 B.C., a pirate ship in 1720 A.D., and a castle in 1350 A.D.), each
-with three waves of enemies and a boss. Play alone, or with up to four over
+with three waves of enemies and a boss, then the cloaked figure. Cars drive by
+behind the city street, and dolphins leap out of the sea beside the pirate
+ship. Play alone, or with up to four over
 LoRa radio (see [Multiplayer](#multiplayer)).
 
 After stage 1's boss a time portal opens. After the later bosses a crystal
@@ -18,10 +20,19 @@ holds it up, and warps out in a beam of light.
 At the end of the castle, the beaten king gets ready to fight you with his
 rapier, but a black and yellow portal opens. A cloaked figure walks out,
 strikes the king down, then hits you. Your hero has something to say about it
-(each hero says something different), the figure walks back into the portal,
-and you follow. To be continued...
+(each hero says something different), and then you fight it.
+
+The cloaked figure is the last boss, and it has every move in the game: any
+hero's swings (Riven's, Vance's, Patch's and Pip's), the captain's dash, the
+axe men's spin, and the king's call for help, except it calls enemies from any
+time (goons, wrench throwers, cavemen, rock throwers, pirates, knights and
+axe men). It also has a move of its own: a small portal opens right over you,
+and a rock drops out of it and explodes. Move out from under it! Beat the
+figure and it runs back into its portal, and you follow. To be continued...
 
 ![The castle's ending](docs/ending.gif)
+
+![The cloaked figure's fight](docs/villain.gif)
 
 ![Grabbing the red diamond and warping out](docs/crystal.gif)
 
@@ -224,26 +235,36 @@ SP, `say Y d` lines the enemies up d px in front of you.
 
 ## Size and speed
 
-- Flash: 50.9 KB of 50.9 KB. It's full: there are about 120 bytes left.
+- Flash: 50,936 of 50,944 B. It's full: 8 bytes left.
 - RAM: 13.2 KB of 18.4 KB.
 - Estimated render time on the device: about 6 ms per frame on average (19 ms at worst, in the captain's fight), out of 33 ms at 30 fps.
 
 ### Why the game data isn't on the SD card (yet)
 
-Gunn Co. keeps its big tables in a `.dat` file on the SD card, so they take no
-room in the game itself. We measured Time Brawl to see if that would help.
-Almost all of its 50.9 KB is code (the rules, the drawing, the radio). The
-tables are small: about 3.5 KB, plus 1.4 KB of text. Reading from the SD card
-needs its own code (about 1.7 KB) and some RAM, so moving the tables would
-only save about 1.5 KB. Instead, version 0.6 made room by drawing shapes with
-shared helper functions, which saved about 0.9 KB, and that space went into
-stage 4.
+Jo's plan for Gunn Co. is to keep big tables in a `.dat` file on the SD card,
+so they take no room in the game itself. We measured Time Brawl to see if that
+would help. Almost all of its 50.9 KB is code (the rules, the drawing, the
+radio). The data that could move to the card (sprites, the font, sounds,
+enemy stats) is only about 2 KB, and the code that reads the card (CHSd) takes
+about 1.7 KB itself, so it would save almost nothing. The game would also need
+the file on the card to start, and CHSd hasn't read a card on a Rev0 board yet.
+It becomes worth it when the game needs big new things like more sprites,
+music, or long cutscene text: those can go in a `TIMEBRWL.DAT` file.
 
-The SD card becomes worth it when the game needs big things like more sprites,
-music, or long cutscene text. Then that data can go in a `TIMEBRWL.DAT` file.
+How the room was made instead:
+- Version 0.6: shapes drawn by shared helper functions (about 0.9 KB, which
+  went into stage 4).
+- Version 0.6.3: small `memset` and `memcpy` (the basic fill-memory and
+  copy-memory functions) in `Mem.cpp`, in place of the C library's big ones
+  (about 200 bytes).
+- Version 1.0: the enemies' looks and swings as tables instead of long
+  `switch`es, one blast function for Vance's dive and the cannons, and a few
+  simpler small drawings. That paid for the cloaked figure's fight, the cars
+  and the dolphins.
 
 ## Next steps
 
 1. Testing multiplayer on real radios.
 2. More eras: the Wild West, the future.
 3. Throwing enemies at the screen, Turtles in Time style.
+4. Following the cloaked figure through its portal: new stages with their art in `TIMEBRWL.DAT` on the SD card.

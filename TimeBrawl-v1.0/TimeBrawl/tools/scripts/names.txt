@@ -1,9 +1,0 @@
-# The heroes' names on the select screen and the HUD.
-wait 20
-tap A
-wait 10
-snap select
-say C 3
-wait 10
-snap hud
-say G

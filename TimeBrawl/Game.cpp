@@ -19,12 +19,12 @@ const CharDef CHARS[CH_COUNT] = {
     { "PATCH",    1, 3,  1,  3,  C_RED,  C_GOLD, C_DARK },
     { "PIP",      2, 1,  3,  2,  C_GOLD, C_RED,  C_P1 },
 };
-static const int16_t HP_OF[4]    = { 0, 10, 14, 18 };   // health
-static const int16_t DMG_OF[4]   = { 0, 2, 3, 4 };      // per hit (a goon has 9)
-static const int16_t LEN_OF[4]   = { 0, 8, 11, 14 };    // weapon length, px
-static const int16_t SPD_OF[4]   = { 0, 20, 26, 32 };   // walk, 1/16 px a frame
-static const int16_t GLOVE_OF[4] = { 0, 3, 6, 9 };      // a glove's reach past the hand, px
-static const int16_t YOYO_OF[4]  = { 0, 10, 14, 18 };   // the yo-yo's string, px
+static const int8_t  HP_OF[4]    = { 0, 10, 14, 18 };   // health
+static const int8_t  DMG_OF[4]   = { 0, 2, 3, 4 };      // per hit (a goon has 9)
+static const int8_t  LEN_OF[4]   = { 0, 8, 11, 14 };    // weapon length, px
+static const int8_t  SPD_OF[4]   = { 0, 20, 26, 32 };   // walk, 1/16 px a frame
+static const int8_t  GLOVE_OF[4] = { 0, 3, 6, 9 };      // a glove's reach past the hand, px
+static const int8_t  YOYO_OF[4]  = { 0, 10, 14, 18 };   // the yo-yo's string, px
 static const int16_t FLOAT_PCT   = 75;                  // the yo-yo's air spin: gravity at 75%
 
 // The three-hit combos.
@@ -72,7 +72,7 @@ static const EnemyDef ENEMIES[E_TYPES] = {
     { 14, 12, 3, W_SWORD, 0, 150 },          // knight
     { 12, 13, 3, W_AXE, EF_SPIN, 175 },      // axe barbarian: spins round the place
     { 90, 12, 4, W_SCEPTER, EF_BOSS, 2500 }, // stage 4 boss: the king, who calls his knights
-    {  1, 0, 0, W_NONE, 0, 0 },              // the cloaked figure (only in the castle's ending)
+    { 130, 14, 3, W_SWORD, EF_BOSS | EF_DASH, 5000 },  // the cloaked figure: every move in the game
 };
 
 // ---------------------------------------------------------------------------
@@ -150,30 +150,25 @@ uint8_t weaponOf(const Fighter &f) {
 }
 
 const Swing *swingOf(const Fighter &f) {
+    static const Swing *const COMBOS[CH_COUNT] = { SWORD_COMBO, CANE_COMBO, FISTS_COMBO, YOYO_COMBO };
     if (isPlayer(f)) {
         if (f.act == AIRATK) return nullptr;
-        static const Swing *const COMBOS[CH_COUNT] = { SWORD_COMBO, CANE_COMBO, FISTS_COMBO, YOYO_COMBO };
         return COMBOS[f.kind] + f.combo;
     }
-    switch (f.kind) {
-    case E_GOON:    return &PUNCH;
-    case E_CAVE:    return &CLUB;
-    case E_BOSS1:   return &BIG_PUNCH;
-    case E_BOSS2:   return &BIG_CLUB;
-    case E_PIRATE:  return &CUTLASS;
-    case E_BOSS3:   return &BIG_CUTLASS;
-    case E_KNIGHT:  return &CUTLASS;
-    case E_BOSS4:   return &BIG_CLUB;
-    case E_AXE:     return &CLUB;
-    default:        return &THROW;
-    }
+    if (f.kind == E_VILLAIN) return COMBOS[f.combo >> 2 & 3] + (f.combo & 3);   // any hero's swing
+    static const Swing *const SW[E_TYPES] = {
+        &PUNCH, &THROW, &CLUB, &THROW, &BIG_PUNCH, &BIG_CLUB, &THROW,      // goon ... pterodactyl
+        &CUTLASS, &BIG_CUTLASS, &CUTLASS, &CLUB, &BIG_CLUB, &THROW,        // pirate ... the figure
+    };
+    return SW[f.kind];
 }
 
 // How far in front a swing reaches, px from the body's middle.
 int reachOf(const Fighter &f) {
     int w = weaponOf(f);
-    int len = w == W_GLOVE ? GLOVE_OF[CHARS[f.kind].range] : w == W_YOYO ? YOYO_OF[CHARS[f.kind].range] :
-              isPlayer(f) ? LEN_OF[CHARS[f.kind].range] : w == W_CLUB || w == W_SCEPTER ? 9 : w == W_CUTLASS || w == W_SWORD ? 10 : w == W_AXE ? 11 : w == W_RAPIER ? 14 : 2;
+    // An enemy's weapon length by weapon: none, sword, -, club, fist, -, cutlass, -, axe, sceptre, rapier.
+    static const uint8_t ELEN[11] = { 2, 10, 0, 9, 2, 0, 10, 0, 11, 9, 14 };
+    int len = isPlayer(f) ? (w == W_GLOVE ? GLOVE_OF : w == W_YOYO ? YOYO_OF : LEN_OF)[CHARS[f.kind].range] : ELEN[w];
     int r = 5 + 6 + len;
     return isBoss(f) ? r * 2 : r;
 }
@@ -254,6 +249,14 @@ static void hurt(Fighter &a, Fighter &t, int dmg, uint8_t kd) {
     if (kd == 2) knockdown(t, dir, 84, 8);
     else if (t.hp <= 0 || kd) knockdown(t, dir);
     else { t.act = HURT; t.t = 0; t.vx = dir * 16; t.engaged = false; }
+}
+
+// A blast at (x, y): every enemy close by is knocked down.
+static void blast(Fighter &a, int32_t x, int32_t y, int dmg) {
+    for (uint8_t k = 0; k < MAXE; k++) {
+        Fighter &e = S.e[k];
+        if (e.alive && !isFlyer(e) && iabs((int)((e.x - x) >> 4)) < 18 && iabs((int)((e.y - y) >> 4)) < 10) hurt(a, e, dmg, 1);
+    }
 }
 
 // A swing (or anything) that hits: who's in reach?
@@ -455,8 +458,7 @@ static void playerTick(uint8_t held, uint8_t hit) {
     if (p.invuln) p.invuln--;
     if (p.flash) p.flash--;
     // The special bar fills on its own (about 3 s) and a little faster with each hit.
-    if (p.act != SPECIAL && p.meter < METER_FULL && (S.frame & 1)) p.meter++;
-    if (p.act != SPECIAL && p.meter < METER_FULL && (S.frame % 3) == 0) p.meter++;
+    if (p.act != SPECIAL && p.meter < METER_FULL) p.meter += (S.frame & 1) + ((S.frame % 3) == 0 && p.meter + 1 < METER_FULL);
     if (p.comboWait && --p.comboWait == 0) p.combo = 0;
     if (S.outro) { dx = dy = 0; hit = 0; special = false; }
 
@@ -551,11 +553,7 @@ static void playerTick(uint8_t held, uint8_t hit) {
             if (fall(p)) {
                 S.shake = 4; S.snd |= SND_LAND;
                 spark(p.x + p.face * 6 * 16, p.y, 1);
-                for (uint8_t k = 0; k < MAXE; k++) {
-                    Fighter &e = S.e[k];
-                    if (!e.alive || e.act == DEAD || e.act == DOWN || e.z > 12 * 16) continue;
-                    if (iabs((int)((e.x - p.x) >> 4)) < 18 && iabs((int)((e.y - p.y) >> 4)) < 9) hurt(p, e, dmgOf(p, 150), 1);
-                }
+                blast(p, p.x, p.y, dmgOf(p, 150));
                 p.act = IDLE; p.t = 0;
             }
         }
@@ -662,7 +660,8 @@ static void playerTick(uint8_t held, uint8_t hit) {
         break;
     case HURT:
         friction(p);
-        if (++p.t >= 9) { p.act = IDLE; p.t = 0; }
+        fall(p);                                     // hit in the air: drop to the ground
+        if (++p.t >= 9 && !p.z) { p.act = IDLE; p.t = 0; }
         break;
     case DOWN:
         if (downTick(p)) {
@@ -808,7 +807,7 @@ static void pteroTick(uint8_t idx) {
     if (!e.cool && e.inView && !(p.act == DOWN || S.outro)) { e.act = ATTACK; e.t = 0; e.hitMask = 0; }
 }
 
-static uint8_t helpers();
+static uint8_t helpers(); static uint8_t aliveCount();
 static void spawn(char who);
 
 static void enemyTick(uint8_t idx) {
@@ -817,12 +816,13 @@ static void enemyTick(uint8_t idx) {
     const EnemyDef &d = ENEMIES[e.kind];
     if (e.flash) e.flash--;
     if (e.invuln) e.invuln--;
-    if (e.kind == E_BOSS4 && e.hp <= 0) {
-        // The king beaten (however it happened): everyone else goes, and the ending begins.
+    if ((e.kind == E_BOSS4 || e.kind == E_VILLAIN) && e.hp <= 0) {
+        // The king beaten (however it happened): everyone else goes, and the
+        // ending begins. The cloaked figure beaten: back into its portal.
         S.score += d.score;
         for (uint8_t i = 0; i < MAXE; i++) S.e[i].alive = false;
         S.bossIdx = 0xFF; S.spawnLeft = ""; S.extra = 0; S.locked = false;
-        S.outro = 3; S.timer = 0; S.shake = 10;
+        S.outro = 3; S.timer = e.kind == E_VILLAIN ? CS_LEAVE + 1 : 0; S.shake = 10;
         S.snd |= SND_BOSS;
         return;
     }
@@ -877,6 +877,11 @@ static void enemyTick(uint8_t idx) {
         if (tx > hi) tx = hi;
         moveToward(e, tx, ty, d.spd);
         bool lined = iabs((int)(e.y - p.y)) < 4 * 16;
+        if (e.kind == E_VILLAIN && !e.cool && !pDown && rnd(3) == 0) {
+            e.combo = (uint8_t)rnd(3);                  // 0 the spin, 1 the dash, 2 calling help
+            e.act = SPECIAL; e.t = 0; e.hitMask = 0;
+            break;
+        }
         if (!e.cool && !pDown && (
                 (e.kind == E_BOSS4 && helpers() < 2) ||                                   // the king calls for help
                 ((d.flags & EF_SPIN) && e.engaged && iabs((int)dxp) < 60 * 16 && rnd(3) == 0))) {   // the axes spin
@@ -896,6 +901,7 @@ static void enemyTick(uint8_t idx) {
         break;
     }
     case ATTACK: {
+        if (e.kind == E_VILLAIN && !e.t) e.combo = (uint8_t)(rnd(4) << 2 | rnd(3));   // whose swing
         const Swing &w = *swingOf(e);
         if ((d.flags & EF_THROW) && e.t == w.wind) throwShot(e);
         bool going = (d.flags & EF_THROW) ? (e.t++, e.t < w.wind + w.active + w.recover) : swingTick(e, w);
@@ -908,17 +914,23 @@ static void enemyTick(uint8_t idx) {
         break;
     }
     case SPECIAL: {
-        if (e.kind == E_BOSS4) {
+        bool vil = e.kind == E_VILLAIN;
+        if (e.kind == E_BOSS4 || (vil && e.combo == 2)) {
             // The king raises his sceptre and calls a knight (two, with
             // three or more players).
             e.t++;
             e.angle = -64;
             if ((e.t & 3) == 0) e.flash = 2;
-            if (e.t == 20) { spawn('k'); if (S.nPlayers > 2) spawn('k'); S.snd |= SND_ALARM; }
-            if (e.t >= 34) { e.act = IDLE; e.t = 0; e.cool = 150; }
+            if (e.t == 20) {
+                // The figure calls anyone, from any time.
+                if (vil) { if (aliveCount() < 4) spawn("gtcrxka"[rnd(7)]); }
+                else { spawn('k'); if (S.nPlayers > 2) spawn('k'); }
+                S.snd |= SND_ALARM;
+            }
+            if (e.t >= 34) { e.act = IDLE; e.t = 0; e.cool = vil ? 60 : 150; }
             break;
         }
-        if (d.flags & EF_SPIN) {
+        if ((d.flags & EF_SPIN) || (vil && !e.combo)) {
             // The axe spin: a moment's wind-up, then round and round with
             // the axe out, wandering after you and hitting both sides, then
             // dizzy for a moment (a chance to hit back).
@@ -964,7 +976,8 @@ static void enemyTick(uint8_t idx) {
     }
     case HURT:
         friction(e);
-        if (++e.t >= 10) { e.act = IDLE; e.t = 0; e.cool = 8; }
+        fall(e);
+        if (++e.t >= 10 && !e.z) { e.act = IDLE; e.t = 0; e.cool = 8; }
         break;
     case DOWN:
         if (downTick(e)) {
@@ -1009,7 +1022,7 @@ static void spawn(char who) {
         e.alive = true;
         e.kind = who == 't' ? E_THROWER : who == 'c' ? E_CAVE : who == 'r' ? E_ROCKER : who == 'p' ? E_PTERO :
                  who == 'x' ? E_PIRATE : who == 'C' ? E_BOSS3 : who == 'k' ? E_KNIGHT : who == 'a' ? E_AXE :
-                 who == 'Q' ? E_BOSS4 :
+                 who == 'Q' ? E_BOSS4 : who == 'V' ? E_VILLAIN :
                  who == 'B' ? E_BOSS1 : who == 'K' ? E_BOSS2 : E_GOON;
         const EnemyDef &d = ENEMIES[e.kind];
         e.hp = e.hpMax = (int16_t)hpFor(e.kind);
@@ -1107,6 +1120,7 @@ static void endingTick() {
     Fighter &p = S.p;
     uint16_t t = S.timer;
     int spd = SPD_OF[CHARS[p.kind].spd];
+    fall(p);                                    // (still dropping in after a lost life)
     if (t == CS_PORTAL || t == CS_LEAVE) S.snd |= SND_PORTAL;
     if (t == CS_STRIKE || t == CS_HIT) { S.snd |= SND_HIT; S.shake = 6; }
     if (t < CS_PORTAL) {                        // into place, facing the king
@@ -1118,6 +1132,14 @@ static void endingTick() {
         moveToward(p, (int32_t)(S.camX + 104) * 16, 94 * 16, spd);
         p.face = 1;
     } else if (p.act != HURT) { p.act = IDLE; p.face = 1; }
+    if (S.host && t == CS_LEAVE) {
+        // After the hero's words: the fight. Beaten, the figure goes back
+        // into its portal at CS_LEAVE + 1 (enemyTick).
+        spawn('V');
+        Fighter &v = S.e[S.bossIdx];
+        v.x = (int32_t)(S.camX + 52) * 16; v.y = 96 * 16; v.cool = 30;
+        S.outro = 0; S.locked = true;
+    }
     if (S.host && t >= CS_END) { S.screen = ENDING; S.timer = 0; }
 }
 
@@ -1153,19 +1175,21 @@ static void outroTick() {
 // the captain and his crew too.
 static void cannonTick() {
     Cannon &c = S.cannon;
-    bool on = STAGES[S.stage].scene == 2 && S.bossIdx != 0xFF && S.e[S.bossIdx].inView && !S.outro;
+    bool vil = STAGES[S.stage].scene == 3;       // the castle: the figure's portal rocks
+    bool on = S.bossIdx != 0xFF && (STAGES[S.stage].scene == 2 || S.e[S.bossIdx].kind == E_VILLAIN) && S.e[S.bossIdx].inView && !S.outro;
     if (!on && c.state != CN_BOOM && c.state != CN_FALL) { c.state = CN_WAIT; c.t = 0; return; }
     c.t++;
     switch (c.state) {
     case CN_WAIT:
         if (c.t >= c.warn) {
             Fighter &p = target(S.e[S.bossIdx]);
-            int32_t x = p.x + ((int32_t)rnd(61) - 30) * 16, y = p.y + ((int32_t)rnd(21) - 10) * 16;
+            int32_t x = p.x, y = p.y;                // the figure aims right at you
+            if (!vil) { x += ((int32_t)rnd(61) - 30) * 16; y += ((int32_t)rnd(21) - 10) * 16; }
             int32_t lo = (S.camX + 12) * 16, hi = (S.camX + 116) * 16;
             c.x = x < lo ? lo : x > hi ? hi : x;
             c.y = y < GMIN ? GMIN : y > GMAX ? GMAX : y;
             c.state = CN_WARN; c.t = 0;
-            c.warn = 90 + rnd(61);                  // 3 to 5 seconds
+            c.warn = vil ? 40 + rnd(25) : 90 + rnd(61);     // 1.3-2 s, or 3-5 s
             S.snd |= SND_ALARM;
         }
         break;
@@ -1187,14 +1211,7 @@ static void cannonTick() {
                 if (iabs((int)((p.x - c.x) >> 4)) < 16 && iabs((int)((p.y - c.y) >> 4)) < 9 && p.z < 16 * 16)
                     hurt(ball, p, 3, 1);
             }
-            for (uint8_t i = 0; i < MAXE; i++) {
-                Fighter &e = S.e[i];
-                if (!e.alive || isFlyer(e)) continue;
-                if (iabs((int)((e.x - c.x) >> 4)) < 18 && iabs((int)((e.y - c.y) >> 4)) < 10) {
-                    e.invuln = 0;
-                    hurt(ball, e, isBoss(e) ? 6 : 8, 1);
-                }
-            }
+            blast(ball, c.x, c.y, 7);
         }
         break;
     case CN_BOOM:
