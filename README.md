@@ -2,16 +2,30 @@
 
 A time-travel beat 'em up for the CHGame, inspired by Turtles in Time.
 The Time Goons are jumping through history. You chase them through
-each era, then into a time portal to the next one.
+each era, then into a time portal to the next one, until you meet whoever
+is behind it all.
+
+Game design by SauceMaster-Silly: the heroes, their moves, the stages, the
+enemies and the story. Built with Claude.
 
 ![gameplay](TimeBrawl/docs/gameplay.gif)
 
-Version 1.0 has four heroes (Riven, Vance, Patch and Pip) and four stages (2026 A.D. city,
-65,000,000 B.C., a pirate ship in 1720 A.D., and a castle in 1350 A.D.), each
-with three waves of enemies and a boss, then the cloaked figure. Cars drive by
-behind the city street, and dolphins leap out of the sea beside the pirate
-ship. Play alone, or with up to four over
-LoRa radio (see [Multiplayer](#multiplayer)).
+**Version 1.0** has four heroes (Riven, Vance, Patch and Pip) and four stages:
+
+| Stage | Era | Boss | Ends with |
+|---|---|---|---|
+| 1 | 2026 A.D., the city (cars drive by behind the street) | a giant goon | a time portal |
+| 2 | 65,000,000 B.C. (pterodactyls) | a giant caveman | the red diamond |
+| 3 | 1720 A.D., a pirate ship (dolphins leap beside it) | the captain, with cannons | the yellow orb |
+| 4 | 1350 A.D., the castle | the king, then the cloaked figure | its portal |
+
+Each stage has three waves of enemies and a boss. Play alone, or with up to
+four over LoRa radio (see [Multiplayer](#multiplayer)).
+
+## Playing it
+
+Copy `TimeBrawl/TIMEBRWL.CHG` into the `GAMES` folder of the CHGame's SD card,
+then pick **TIME BRAWL** in the menu. This build is for **Rev0** boards.
 
 After stage 1's boss a time portal opens. After the later bosses a crystal
 appears: a red diamond in stage 2, a yellow orb in stage 3. Your hero grabs it,
@@ -36,13 +50,17 @@ figure and it runs back into its portal, and you follow. To be continued...
 
 ![Grabbing the red diamond and warping out](TimeBrawl/docs/crystal.gif)
 
-| Patch (fists) | Vance's special | Pterodactyls |
+| Patch's lunge and throw | Vance's special | Pterodactyls |
 |---|---|---|
-| ![brawler](TimeBrawl/docs/brawler.gif) | ![cane](TimeBrawl/docs/cane-special.gif) | ![pterodactyls](TimeBrawl/docs/pterodactyls.gif) |
+| ![Patch](TimeBrawl/docs/brawler.gif) | ![Vance](TimeBrawl/docs/cane-special.gif) | ![pterodactyls](TimeBrawl/docs/pterodactyls.gif) |
 
-| Pip (yo-yo) | Cutlass pirates | The captain and the cannons |
+| Pip's yo-yo | Cutlass pirates | The captain and the cannons |
 |---|---|---|
-| ![yo-yo](TimeBrawl/docs/yoyo.gif) | ![pirates](TimeBrawl/docs/pirates.gif) | ![captain](TimeBrawl/docs/captain.gif) |
+| ![Pip](TimeBrawl/docs/yoyo.gif) | ![pirates](TimeBrawl/docs/pirates.gif) | ![captain](TimeBrawl/docs/captain.gif) |
+
+| Vance's dive | Axe men |
+|---|---|
+| ![Vance's dive](TimeBrawl/docs/cane-dive.gif) | ![axe men](TimeBrawl/docs/axe-men.gif) |
 
 ## Multiplayer
 
@@ -88,7 +106,7 @@ Fit the antenna before switching on. Everyone needs the same version of the game
   can't hear 1P carries on alone with the enemies on screen.
 - The screen scrolls when someone walks right, as long as nobody would be left
   off the left edge (as in Turtles in Time), so wait for each other.
-- Over the radio, a guest's grab-and-throw (Fists) knocks the enemy flying
+- Over the radio, a guest's grab-and-throw (Patch) knocks the enemy flying
   instead of holding them up. 1P's console runs the enemies, so a guest
   can't hold one.
 
@@ -107,13 +125,13 @@ moving at the speed they were going, then ease onto where they really are. Each 
 Your hits show at once and the host counts them when it hears. Damage goes as
 running totals, so a lost packet loses nothing. `Net.cpp` has the details.
 
-**Version 0.4 was tried on real radios.** Players sometimes couldn't see each
+**Tried on real radios in version 0.4.** Players sometimes couldn't see each
 other, the scrolling was jerky, and when 1P died it was game over for everyone.
 The cause was the turn timing: a guest's answer kept landing just as 1P's next
-message went out, so most answers were lost. After 5 seconds 1P's console
-decided the guest had left, and the guest went on alone. Version 0.5 fixes the
-timing, smooths the camera, and waits longer before giving up on anyone. It
-has only been tested in the simulator so far.
+message went out. Version 0.5 fixed the timing, smoothed the camera, and waits
+longer before giving up on anyone. Since then it has been tested in the
+simulator (two and four players, the cloaked figure's fight included), but
+not yet on real radios.
 
 The simulator's air is `tools/linkhub.py`, with the E220's timing: into the
 radio at 9600 baud, the air at 62.5k, and out at 9600. Two packets on the air
@@ -156,7 +174,7 @@ The 3rd hit of a combo knocks enemies down. Enemies can only be hit
 when they're on about the same row of the street as you. You can't be
 hurt during a special.
 
-**The brawler's lunge.** With at least 3/4 of the SP bar (the bar turns
+**Patch's lunge.** With at least 3/4 of the SP bar (the bar turns
 gold past the white tick), the lunge grabs the enemy, holds them up, and
 throws them at the nearest other enemy. That costs 3/4 of the bar.
 Whoever gets hit is dizzy for 1 to 1.5 seconds (stars round the head).
@@ -173,8 +191,8 @@ These are the tables at the top of `Game.cpp`:
 | Damage per hit | 2 | 3 | 4 |
 | Weapon length | 8 px | 11 px | 14 px |
 | Walk speed | 1.25 px/frame | 1.6 | 2.0 |
-| Glove reach (Fists) | 3 px | 6 px | 9 px |
-| Yo-yo string (Yo-yo) | 10 px | 14 px | 18 px |
+| Glove reach (Patch) | 3 px | 6 px | 9 px |
+| Yo-yo string (Pip) | 10 px | 14 px | 18 px |
 
 A goon has 9 HP, so with Damage 2 the full combo knocks one out.
 
@@ -189,6 +207,7 @@ A goon has 9 HP, so with Damage 2 the full combo knocks one out.
 - **Knights** (stage 4): armored, with swords. Tougher than goons.
 - **Axe men** (stage 4): flash, then spin around the floor with their axes out for about a second, hitting both sides, then they're dizzy for a moment. That's your chance.
 - **The king** (stage 4's boss) summons knights to help him (two at a time with three or four players).
+- **The cloaked figure** (the last boss): every move in the game, and portal rocks. Watch for a small black and yellow portal over your head, and get out from under it before the rock drops.
 - **Bosses**: twice the size. They don't get knocked down until they're beaten. They punch hard (it knocks you down), and they flash before they charge across the screen.
 - **The captain** (stage 3's boss) hardly warns before he dashes, and he dashes again soon after. The ship's cannons fire during his fight, one ball at a time: a red marker blinks on the deck for 3 to 5 seconds (random), blinking faster near the end, then the ball comes down there and explodes. The blast hurts anyone in it, the captain too, so lure him onto the marker.
 
@@ -196,9 +215,10 @@ You have 3 lives. After a game over, A continues from the same stage.
 
 ## Changing things
 
-- **Stats:** `CHARS` in `Game.cpp`. Names are there too ("SWORD" and "CANE" until they get real ones).
-- **Combos:** `SWORD_COMBO` and `CANE_COMBO`. Each swing is: wind-up frames, hit frames, recovery frames, the start and end angle of the arm (0 is forward, 64 is down, -64 is up), flags, and damage %.
-- **Waves:** `WAVES1` and `WAVES2`. Letters: `g` goon, `t` wrench thrower, `c` caveman, `r` rock thrower, `p` pterodactyl, `x` cutlass pirate, `B`/`K`/`C` bosses. (`WAVES3` is the ship.)
+- **Stats:** `CHARS` in `Game.cpp`, with the heroes' names.
+- **Combos:** `SWORD_COMBO`, `CANE_COMBO`, `FISTS_COMBO` and `YOYO_COMBO`. Each swing is: wind-up frames, hit frames, recovery frames, the start and end angle of the arm (0 is forward, 64 is down, -64 is up), flags, and damage %.
+- **Waves:** `WAVES1` to `WAVES4`, one per stage. Letters: `g` goon, `t` wrench thrower, `c` caveman, `r` rock thrower, `p` pterodactyl, `x` cutlass pirate, `k` knight, `a` axe man, and the bosses `B`, `K`, `C` and `Q` (the king). The cloaked figure (`V`) comes in the castle's ending, not a wave.
+- **The ending's timing:** the `CS_` numbers in `Game.h` (frames from the king's defeat). The heroes' lines are `LINES` in `Render.cpp`.
 - **Special bar:** `METER_FULL` and `METER_THROW` in `Game.h`; how fast it fills is at the top of `playerTick` in `Game.cpp`.
 - **Art:** the sprites are text pictures in `tools/sprites.py`. Edit them and run `python3 tools/sprites.py` to rebuild `Sprites.h` and `docs/sprites.png`.
 
@@ -206,7 +226,9 @@ You have 3 lives. After a game over, A continues from the same stage.
 
 ## Building and uploading
 
-The Arduino IDE needs the folder to be named `TimeBrawl`, to match `TimeBrawl.ino`.
+The game is in the repository's `TimeBrawl` folder. The Arduino IDE needs the
+folder to be named `TimeBrawl`, to match `TimeBrawl.ino`. Run the commands below
+from inside it.
 
 With the CHGame repo's tools installed (`pip install -e .[sim]` in its root):
 
@@ -237,7 +259,7 @@ SP, `say Y d` lines the enemies up d px in front of you.
 
 - Flash: 50,936 of 50,944 B. It's full: 8 bytes left.
 - RAM: 13.2 KB of 18.4 KB.
-- Estimated render time on the device: about 6 ms per frame on average (19 ms at worst, in the captain's fight), out of 33 ms at 30 fps.
+- Estimated render time on the device: about 6 ms per frame on average (19 ms at worst, in the captain's fight), out of 33 ms at 30 fps (measured in version 0.4).
 
 ### Why the game data isn't on the SD card (yet)
 
@@ -261,6 +283,16 @@ How the room was made instead:
   `switch`es, one blast function for Vance's dive and the cannons, and a few
   simpler small drawings. That paid for the cloaked figure's fight, the cars
   and the dolphins.
+
+## Versions
+
+| Version | What came in |
+|---|---|
+| 0.1 to 0.3 | The four heroes, stages 1 to 3, pterodactyls, box art |
+| 0.4 | Crystals, 4-player LoRa multiplayer, private codes |
+| 0.5 | Multiplayer fixes after the first real-radio test |
+| 0.6 | The name Time Brawl, stage 4: the castle, the cutscene, running; then Vance's dive, the heroes' names, the floating fix |
+| 1.0 | The cloaked figure's fight, cars and dolphins |
 
 ## Next steps
 

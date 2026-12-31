@@ -1,0 +1,10 @@
+# The README's ending GIF: the king, the portal, the cloaked figure, Pip's line.
+say C 3
+say T 3
+wait 2
+say J
+wait 40
+say X
+rec start 2
+wait 270
+rec stop ending
